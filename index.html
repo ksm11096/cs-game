@@ -350,8 +350,8 @@
 
     .shift-banner {
       display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 16px;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
       align-items: center;
       background-color: var(--bg-desk);
       border: 1px solid var(--border-hairline);
@@ -444,6 +444,64 @@
     }
 
     .timer-fill.warning {
+      background-color: #ef4444;
+    }
+
+    /* 알바생 피로도(스트레스) 게이지 */
+    .shift-stress-box {
+      min-width: 186px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 7px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 180ms ease;
+    }
+
+    .shift-stress-box.warning {
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+
+    .shift-stress-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .shift-stress-value.caution {
+      color: #fbbf24;
+    }
+
+    .shift-stress-value.danger {
+      color: #f87171;
+    }
+
+    .stress-track {
+      width: 100%;
+      height: 5px;
+      background-color: #0b111a;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .stress-fill {
+      width: 100%;
+      height: 100%;
+      background-color: #38bdf8;
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease;
+    }
+
+    .stress-fill.caution {
+      background-color: #f59e0b;
+    }
+
+    .stress-fill.danger {
       background-color: #ef4444;
     }
 
@@ -610,10 +668,82 @@
       background-color: var(--bg-panel);
       border: 1px solid var(--border-hairline);
       border-radius: 8px;
-      padding: 10px 14px;
+      padding: 9px 14px;
       flex-shrink: 0;
       overflow-y: auto;
-      max-height: 122px;
+      max-height: 108px;
+      margin-bottom: 10px;
+    }
+
+    /* 카운터 회복 아이템 바 */
+    .counter-items-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .counter-items-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .counter-items-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--bg-panel-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-family: var(--font-sans);
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+    }
+
+    .btn-item:hover:not(:disabled) {
+      background-color: #28374e;
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+
+    .btn-item:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .item-effect-tag {
+      font-size: 0.71rem;
+      color: #fcd34d;
+      font-weight: 600;
+    }
+
+    .item-count-badge {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      background-color: #0b111a;
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      padding: 1px 5px;
     }
 
     .basket-title {
@@ -1326,7 +1456,8 @@
         animation: none !important;
       }
       .stamp-overlay,
-      .timer-fill {
+      .timer-fill,
+      .stress-fill {
         transition: none;
       }
     }
@@ -1392,6 +1523,15 @@
           </div>
           <div class="shift-rules-list" id="todayRulesList"></div>
         </div>
+        <div class="shift-stress-box" id="stressBox">
+          <div class="shift-timer-row">
+            <span>피로도 (스트레스)</span>
+            <span class="shift-stress-value" id="stressValue">0%</span>
+          </div>
+          <div class="stress-track">
+            <div class="stress-fill" id="stressFill"></div>
+          </div>
+        </div>
         <div class="shift-timer-box">
           <div class="shift-timer-row">
             <span>손님 제한 시간</span>
@@ -1443,6 +1583,22 @@
               <span class="num" id="basketTotal">0원</span>
             </div>
             <ul class="basket-list" id="basketList"></ul>
+          </div>
+
+          <div class="counter-items-bar" id="counterItemsBar">
+            <span class="counter-items-label" id="counterItemsLabel">카운터 비치 회복 아이템</span>
+            <div class="counter-items-actions">
+              <button type="button" class="btn-item" id="btnUseBacchus" title="스트레스 35% 감소">
+                <span>박카스</span>
+                <span class="item-effect-tag">-35%</span>
+                <span class="item-count-badge" id="bacchusCount">2/2</span>
+              </button>
+              <button type="button" class="btn-item" id="btnUseCoffee" title="현재 손님 제한 시간 15초 연장 (손님당 1회)">
+                <span>커피</span>
+                <span class="item-effect-tag">+15초</span>
+                <span class="item-count-badge" id="coffeeCount">2/2</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -1686,6 +1842,10 @@
         playChime() {
           this.playBeep(1046, 0.07, 'sine', 0.06);
           setTimeout(() => this.playBeep(1318, 0.11, 'sine', 0.05), 80);
+        },
+        playRecover() {
+          this.playBeep(523, 0.06, 'sine', 0.07);
+          setTimeout(() => this.playBeep(784, 0.1, 'sine', 0.07), 65);
         }
       };
 
@@ -2367,6 +2527,10 @@
       const WAGE_STEP = 500;
       const PENALTY_AMOUNT = 2000;
       const DAY_TIME_LIMITS = { 1: 45, 2: 40, 3: 35 };
+      const STRESS_PER_MISTAKE = 35;
+      const BACCHUS_HEAL = 35;
+      const COFFEE_EXTEND_SEC = 15;
+      const MAX_ITEM_CHARGES = 2;
 
       const state = {
         phase: 'TITLE', // 'TITLE' | 'PLAYING' | 'FEEDBACK' | 'DAY_SUMMARY' | 'ENDING'
@@ -2374,6 +2538,10 @@
         maxDays: 3,
         hourlyWage: BASE_WAGE,
         balance: BASE_WAGE,
+        stress: 0,
+        bacchusLeft: MAX_ITEM_CHARGES,
+        coffeeLeft: MAX_ITEM_CHARGES,
+        coffeeUsedThisCustomer: false,
         customers: [],
         customerIndex: 0,
         activeTab: 'id',
@@ -2406,8 +2574,16 @@
         todayRulesTitle: document.getElementById('todayRulesTitle'),
         todayRulesList: document.getElementById('todayRulesList'),
         btnQuickManual: document.getElementById('btnQuickManual'),
+        stressBox: document.getElementById('stressBox'),
+        stressValue: document.getElementById('stressValue'),
+        stressFill: document.getElementById('stressFill'),
         timerValue: document.getElementById('timerValue'),
         timerFill: document.getElementById('timerFill'),
+        counterItemsLabel: document.getElementById('counterItemsLabel'),
+        btnUseBacchus: document.getElementById('btnUseBacchus'),
+        bacchusCount: document.getElementById('bacchusCount'),
+        btnUseCoffee: document.getElementById('btnUseCoffee'),
+        coffeeCount: document.getElementById('coffeeCount'),
 
         recordSummaryText: document.getElementById('recordSummaryText'),
         btnResetRecord: document.getElementById('btnResetRecord'),
@@ -2551,11 +2727,60 @@
         }, 150);
       }
 
+      function updateStressUI() {
+        const clamped = Math.max(0, Math.min(100, state.stress));
+        const isDanger = clamped >= 70;
+        const isCaution = clamped >= 35 && clamped < 70;
+
+        el.stressValue.textContent = `${clamped}%`;
+        el.stressValue.classList.toggle('danger', isDanger);
+        el.stressValue.classList.toggle('caution', isCaution);
+        el.stressBox.classList.toggle('warning', isDanger);
+        el.stressFill.style.transform = `scaleX(${clamped / 100})`;
+        el.stressFill.classList.toggle('danger', isDanger);
+        el.stressFill.classList.toggle('caution', isCaution);
+      }
+
+      function updateItemsUI() {
+        const isPlaying = state.phase === 'PLAYING';
+        el.bacchusCount.textContent = `${state.bacchusLeft}/${MAX_ITEM_CHARGES}`;
+        el.coffeeCount.textContent = `${state.coffeeLeft}/${MAX_ITEM_CHARGES}`;
+        el.btnUseBacchus.disabled = !isPlaying || state.bacchusLeft <= 0 || state.stress <= 0;
+        el.btnUseCoffee.disabled = !isPlaying || state.coffeeLeft <= 0 || state.coffeeUsedThisCustomer;
+      }
+
+      function useBacchus() {
+        if (state.phase !== 'PLAYING' || state.bacchusLeft <= 0 || state.stress <= 0) return;
+        state.bacchusLeft -= 1;
+        state.stress = Math.max(0, state.stress - BACCHUS_HEAL);
+        el.counterItemsLabel.textContent = `박카스 복용 완료 · 피로도 -${BACCHUS_HEAL}%`;
+        updateStressUI();
+        updateItemsUI();
+        soundFX.playRecover();
+      }
+
+      function useCoffee() {
+        if (state.phase !== 'PLAYING' || state.coffeeLeft <= 0 || state.coffeeUsedThisCustomer) return;
+        state.coffeeLeft -= 1;
+        state.coffeeUsedThisCustomer = true;
+        state.timerDeadline = Math.max(Date.now(), state.timerDeadline) + COFFEE_EXTEND_SEC * 1000;
+        const newRemain = state.timerDeadline - Date.now();
+        if (newRemain > state.timerLimit * 1000) {
+          state.timerLimit = Math.ceil(newRemain / 1000);
+        }
+        el.counterItemsLabel.textContent = `커피 섭취 완료 · 제한 시간 +${COFFEE_EXTEND_SEC}초`;
+        updateTimerUI(newRemain);
+        updateItemsUI();
+        soundFX.playRecover();
+      }
+
       function updateHUD() {
         el.hudWage.textContent = formatKRW(state.hourlyWage);
         el.hudBalance.textContent = formatKRW(state.balance);
         el.hudBalance.classList.toggle('balance-danger', state.balance <= 2000);
         el.btnMuteToggle.textContent = state.isMuted ? '효과음 꺼짐' : '효과음 켜짐';
+        updateStressUI();
+        updateItemsUI();
 
         if (state.phase === 'TITLE') {
           el.topbarMeta.textContent = '기준일 2026.12.03 · 근무 대기';
@@ -2592,6 +2817,10 @@
         state.day = 1;
         state.hourlyWage = BASE_WAGE;
         state.balance = BASE_WAGE;
+        state.stress = 0;
+        state.bacchusLeft = MAX_ITEM_CHARGES;
+        state.coffeeLeft = MAX_ITEM_CHARGES;
+        state.coffeeUsedThisCustomer = false;
         state.totalCorrect = 0;
         state.totalWrong = 0;
         state.streak = 0;
@@ -2678,6 +2907,8 @@
         const cur = state.customers[state.customerIndex];
         state.phase = 'PLAYING';
         state.accessoryRemoved = false;
+        state.coffeeUsedThisCustomer = false;
+        el.counterItemsLabel.textContent = '카운터 비치 회복 아이템';
 
         el.customerCounterTitle.textContent = `손님 ${state.customerIndex + 1} / ${state.customers.length}`;
         el.customerTimeSub.textContent = cur.time;
@@ -2852,6 +3083,7 @@
         closeDocZoom();
 
         state.balance -= PENALTY_AMOUNT;
+        state.stress = Math.min(100, state.stress + STRESS_PER_MISTAKE);
         state.dayPenalties += PENALTY_AMOUNT;
         state.dayWrong += 1;
         state.totalWrong += 1;
@@ -2864,8 +3096,10 @@
         el.stampOverlay.className = 'stamp-overlay visible reject';
 
         el.feedbackBox.className = 'feedback-box wrong';
-        el.feedbackTitle.textContent = '제한 시간 초과! 점장 벌금 부과';
-        el.feedbackDelta.textContent = `벌금 -${formatKRW(PENALTY_AMOUNT)}`;
+        el.feedbackTitle.textContent = state.stress >= 100
+          ? '제한 시간 초과! 스트레스 100% 한계 도달'
+          : '제한 시간 초과! 점장 벌금 부과';
+        el.feedbackDelta.textContent = `벌금 -${formatKRW(PENALTY_AMOUNT)} · 스트레스 +${STRESS_PER_MISTAKE}%`;
         el.feedbackReason.textContent = '손님 응대 제한 시간이 지나 손님이 화를 내며 매장을 나갔습니다.';
 
         el.appShell.classList.remove('shake-active');
@@ -2875,9 +3109,10 @@
         el.decisionBar.classList.add('hidden');
         el.btnNextCustomer.classList.remove('hidden');
         const isLastInDay = state.customerIndex >= state.customers.length - 1;
-        el.btnNextCustomer.textContent = isLastInDay
-          ? (state.balance <= 0 ? '최종 통보 확인 (Enter)' : `${state.day}일차 정산표 보기 (Enter)`)
-          : '다음 손님 응대 (Enter)';
+        const isFiredNow = state.balance <= 0 || state.stress >= 100;
+        el.btnNextCustomer.textContent = isFiredNow
+          ? '최종 통보 확인 (Enter)'
+          : (isLastInDay ? `${state.day}일차 정산표 보기 (Enter)` : '다음 손님 응대 (Enter)');
 
         triggerEdgeGlow(false);
         soundFX.playStamp(false);
@@ -2914,14 +3149,17 @@
           el.feedbackDelta.textContent = `시급 +${formatKRW(WAGE_STEP)} · 정산 +${formatKRW(earn)}`;
         } else {
           state.balance -= PENALTY_AMOUNT;
+          state.stress = Math.min(100, state.stress + STRESS_PER_MISTAKE);
           state.dayPenalties += PENALTY_AMOUNT;
           state.dayWrong += 1;
           state.totalWrong += 1;
           state.streak = 0;
 
           el.feedbackBox.className = 'feedback-box wrong';
-          el.feedbackTitle.textContent = '판정 실수! 점장 벌금 부과';
-          el.feedbackDelta.textContent = `벌금 -${formatKRW(PENALTY_AMOUNT)}`;
+          el.feedbackTitle.textContent = state.stress >= 100
+            ? '판정 실수! 스트레스 100% 한계 도달'
+            : '판정 실수! 점장 벌금 부과';
+          el.feedbackDelta.textContent = `벌금 -${formatKRW(PENALTY_AMOUNT)} · 스트레스 +${STRESS_PER_MISTAKE}%`;
 
           // 오답 시 화면 미세 흔들림
           el.appShell.classList.remove('shake-active');
@@ -2933,9 +3171,10 @@
         el.decisionBar.classList.add('hidden');
         el.btnNextCustomer.classList.remove('hidden');
         const isLastInDay = state.customerIndex >= state.customers.length - 1;
-        el.btnNextCustomer.textContent = isLastInDay
-          ? (state.balance <= 0 ? '최종 통보 확인 (Enter)' : `${state.day}일차 정산표 보기 (Enter)`)
-          : '다음 손님 응대 (Enter)';
+        const isFiredNow = state.balance <= 0 || state.stress >= 100;
+        el.btnNextCustomer.textContent = isFiredNow
+          ? '최종 통보 확인 (Enter)'
+          : (isLastInDay ? `${state.day}일차 정산표 보기 (Enter)` : '다음 손님 응대 (Enter)');
 
         triggerEdgeGlow(isCorrect);
         soundFX.playStamp(isCorrect);
@@ -2945,8 +3184,8 @@
       function nextStep() {
         if (state.phase !== 'FEEDBACK') return;
 
-        // 잔고 0원 이하 시 즉시 해고
-        if (state.balance <= 0) {
+        // 잔고 0원 이하 또는 스트레스 100% 도달 시 즉시 해고
+        if (state.balance <= 0 || state.stress >= 100) {
           showDayOrEndingSummary(true);
           return;
         }
@@ -2983,9 +3222,15 @@
         const accuracy = totalAnswered > 0 ? Math.round((state.dayCorrect / totalAnswered) * 100) : 0;
 
         if (isFired) {
-          el.summaryKicker.textContent = '근무 중단 · 점장 해고 통보';
-          el.summaryTitle.textContent = `${state.day}일차 심야 근무 중 해고되었습니다`;
-          el.summaryDesc.textContent = '반복된 오판으로 벌금이 누적되어 정산금이 0원 이하로 떨어졌습니다. 수칙서를 다시 점검하고 새 근무에 도전하세요.';
+          if (state.stress >= 100 && state.balance > 0) {
+            el.summaryKicker.textContent = '근무 중단 · 피로도 한계 해고 통보';
+            el.summaryTitle.textContent = `${state.day}일차 심야 근무 중 스트레스 한계로 해고되었습니다`;
+            el.summaryDesc.textContent = '오판과 시간 초과가 누적되어 피로도(스트레스)가 100%에 도달했습니다. 박카스와 커피를 전략적으로 활용하며 새 근무에 도전하세요.';
+          } else {
+            el.summaryKicker.textContent = '근무 중단 · 점장 해고 통보';
+            el.summaryTitle.textContent = `${state.day}일차 심야 근무 중 해고되었습니다`;
+            el.summaryDesc.textContent = '반복된 오판으로 벌금이 누적되어 정산금이 0원 이하로 떨어졌습니다. 수칙서를 다시 점검하고 새 근무에 도전하세요.';
+          }
           el.btnSummaryAction.textContent = '처음부터 다시 근무';
         } else if (isFinalWin) {
           const totalAll = state.totalCorrect + state.totalWrong;
@@ -3011,6 +3256,7 @@
           <tr><th>오늘 급여 수입</th><td>+${formatKRW(state.dayWageEarned)}</td></tr>
           <tr><th>오늘 차감 벌금</th><td>-${formatKRW(state.dayPenalties)}</td></tr>
           <tr><th>누적 정산 잔고</th><td>${formatKRW(state.balance)}</td></tr>
+          <tr><th>현재 피로도(스트레스)</th><td>${state.stress}%</td></tr>
         `;
 
         updateHUD();
@@ -3021,6 +3267,8 @@
       ===================================================================== */
       el.btnStartShift.addEventListener('click', startNewGame);
       el.btnRemoveAccessory.addEventListener('click', handleRemoveAccessory);
+      el.btnUseBacchus.addEventListener('click', useBacchus);
+      el.btnUseCoffee.addEventListener('click', useCoffee);
       el.btnApprove.addEventListener('click', () => judgeCustomer('APPROVE'));
       el.btnReject.addEventListener('click', () => judgeCustomer('REJECT'));
       el.btnNextCustomer.addEventListener('click', nextStep);
